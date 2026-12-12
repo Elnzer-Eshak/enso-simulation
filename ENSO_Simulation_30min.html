@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>محاكاة النينيو والنينيا ودورة ووكر | NOC Sudan</title>
+<style>
+:root{
+  --abyss:#0A2F42; --deep:#0E3B52; --panel:#134760; --line:#2C6A83;
+  --foam:#E9F4F5; --mute:#A3C3CE; --warm:#F5A83C; --cold:#74D6EC; --coral:#EE6A4B; --neutral:#B7D0D8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--abyss);color:var(--foam);
+  font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif;
+  -webkit-text-size-adjust:100%}
+.app{max-width:600px;margin:0 auto;padding:14px 12px 28px}
+header h1{margin:0 0 4px;font-size:21px;line-height:1.35;font-weight:800;letter-spacing:0}
+header .sub{margin:0;color:var(--mute);font-size:13px;line-height:1.6}
+header .credit{margin:8px 0 0;font-size:12.5px;line-height:1.7;color:var(--foam);
+  border-inline-start:3px solid var(--warm);padding-inline-start:9px}
+header .credit b{font-weight:700}
+.chips{display:grid;grid-template-columns:1.2fr 1.1fr 1.1fr;gap:8px;margin:14px 0 10px}
+.chip{background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.chip small{display:block;color:var(--mute);font-size:11px;margin-bottom:2px}
+.chip strong{display:block;font-size:14px;line-height:1.35;font-weight:700;overflow-wrap:anywhere}
+.chip.warm strong{color:var(--warm)} .chip.cold strong{color:var(--cold)}
+.chip .tm{font-variant-numeric:tabular-nums;direction:ltr;text-align:right;white-space:nowrap;font-size:13px}
+.stage{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#08283C;line-height:0}
+canvas{display:block;margin:0 auto;max-width:100%}
+#startBtn{position:absolute;inset:auto 0 14px 0;margin:auto;width:max-content;line-height:1.2;
+  background:var(--warm);color:#10283A;border:0;border-radius:999px;padding:11px 24px;font:700 16px inherit;font-family:inherit;cursor:pointer}
+#startBtn[hidden]{display:none}
+.caption{margin:12px 0;background:var(--panel);border-radius:12px;padding:13px 15px;border:1px solid var(--line);min-height:150px}
+.caption h2{margin:0 0 6px;font-size:17px;line-height:1.4;font-weight:800}
+.caption p{margin:0;font-size:15px;line-height:1.85;color:#DDEBEE}
+.caption.fade{animation:cap .35s ease}
+@keyframes cap{from{opacity:.25}to{opacity:1}}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g{background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.g .gl{display:block;font-size:11.5px;color:var(--mute);line-height:1.45}
+.g .gv{display:block;font-size:20px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;direction:rtl;text-align:right}
+.g .gv.warm{color:var(--warm)} .g .gv.cold{color:var(--cold)}
+.track{position:relative;margin:16px 2px 6px;height:30px}
+.segs{position:absolute;inset:11px 0;display:flex;direction:ltr;border-radius:6px;overflow:hidden}
+.segs i{display:block;height:8px;border-inline-end:1px solid var(--abyss)}
+input[type=range]{position:absolute;inset:0;width:100%;height:30px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;direction:ltr;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{background:transparent;height:30px}
+input[type=range]::-moz-range-track{background:transparent;height:30px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:30px;border-radius:3px;background:var(--foam);border:0;box-shadow:0 0 0 2px var(--abyss)}
+input[type=range]::-moz-range-thumb{width:8px;height:30px;border-radius:3px;background:var(--foam);border:0}
+input[type=range]:focus-visible{outline:2px solid var(--warm);outline-offset:2px;border-radius:6px}
+.scenes{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:thin}
+.scenes button{flex:none;background:var(--deep);color:var(--foam);border:1px solid var(--line);border-radius:999px;
+  padding:7px 13px;font:600 13px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.scenes button[aria-current=true]{background:var(--foam);color:#0A2F42;border-color:var(--foam)}
+.controls{display:flex;gap:8px;align-items:center;margin-top:6px}
+.controls button,.controls select{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--deep);
+  color:var(--foam);font:700 15px inherit;font-family:inherit;padding:0 16px;cursor:pointer}
+.controls #playBtn{flex:1;background:var(--warm);color:#10283A;border-color:var(--warm)}
+.controls select{padding:0 10px}
+button:focus-visible,select:focus-visible{outline:2px solid var(--cold);outline-offset:2px}
+footer{margin-top:18px;color:var(--mute);font-size:12px;line-height:1.7;text-align:center}
+footer b{color:var(--foam);font-weight:700}
+@media (min-width:520px){.gauges{grid-template-columns:repeat(4,1fr)}}
+@media (prefers-reduced-motion:reduce){.caption.fade{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>ظاهرة النينيو والنينيا ودورة ووكر</h1>
+    <p class="sub">محاكاة تفاعلية مدتها 30 دقيقة للمحيط الهادئ الاستوائي والدورات المرتبطة به</p>
+    <p class="credit">إعداد وتصميم: <b>النذير إسحق</b> (Elnzer Eshak)<br>المدير التنفيذي، NOC Sudan</p>
+  </header>
+
+  <div class="chips" aria-live="off">
+    <div class="chip"><small>المشهد</small><strong id="chipScene">مقدمة</strong></div>
+    <div class="chip" id="chipStateBox"><small>الحالة</small><strong id="chipState">محايدة</strong></div>
+    <div class="chip"><small>الزمن</small><strong class="tm" id="chipTime">00:00 / 30:00</strong></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="cv" role="img" aria-label="رسم متحرك لمقطع المحيط الهادئ الاستوائي"></canvas>
+    <button id="startBtn" type="button">ابدأ المحاكاة</button>
+  </div>
+
+  <section class="caption" id="cap" aria-live="polite">
+    <h2 id="capTitle"></h2>
+    <p id="capText"></p>
+  </section>
+
+  <section class="gauges" aria-label="مؤشرات الحالة الحالية">
+    <div class="g"><span class="gl">شذوذ حرارة سطح البحر (نينيو 3.4)</span><span class="gv" id="g1">+0.0 °م</span></div>
+    <div class="g"><span class="gl">مؤشر التذبذب الجنوبي (SOI)</span><span class="gv" id="g2">0.0</span></div>
+    <div class="g"><span class="gl">قوة رياح التجارة (من المعتاد)</span><span class="gv" id="g3">100%</span></div>
+    <div class="g"><span class="gl">عمق الثيرموكلاين شرقاً (تقريباً)</span><span class="gv" id="g4">36 م</span></div>
+  </section>
+
+  <div class="track">
+    <div class="segs" id="segs" aria-hidden="true"></div>
+    <input type="range" id="seek" min="0" max="1800" step="1" value="0" aria-label="الانتقال في زمن المحاكاة">
+  </div>
+  <nav class="scenes" id="scenes" aria-label="مشاهد المحاكاة"></nav>
+
+  <div class="controls">
+    <button id="playBtn" type="button">تشغيل</button>
+    <button id="restartBtn" type="button">إعادة</button>
+    <select id="speed" aria-label="سرعة المحاكاة">
+      <option value="1">1x</option><option value="2">2x</option><option value="5">5x</option><option value="10">10x</option>
+    </select>
+  </div>
+
+  <footer>
+    إعداد وتصميم: <b>النذير إسحق (Elnzer Eshak)</b><br>
+    المدير التنفيذي، NOC Sudan<br>
+    مبسّطة لأغراض التعليم؛ القيم تقريبية وتتفاوت من حدث لآخر.
+  </footer>
+</div>
+
+<script>
+(() => {
+'use strict';
+const TOTAL = 1800;
+const $ = id => document.getElementById(id);
+const FONT = '"Noto Kufi Arabic","Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif';
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const lerp = (a,b,u) => a + (b-a)*u;
+const sig = x => 1/(1+Math.exp(-x));
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- المشاهد والشروح ---------- */
+const SC = [
+ {id:'intro', name:'مقدمة', color:'#7FA6B5', caps:[
+  {d:18,h:'أهلاً بك في محاكاة المحيط الهادئ',p:`على مدى 30 دقيقة نتابع كيف يتحاور المحيط والغلاف الجوي فوق المحيط الهادئ الاستوائي، وكيف يصنع هذا الحوار ظاهرتي النينيو والنينيا.`,tags:['basin']},
+  {d:25,h:'مقطع رأسي على خط الاستواء',p:`ما تراه مقطع عرضي على امتداد خط الاستواء: غرب المحيط الهادئ (إندونيسيا وأستراليا) على اليسار، وشرقه (سواحل أمريكا الجنوبية) على اليمين. الألوان تمثل حرارة سطح البحر، والخط المتقطع يمثل الثيرموكلاين، أي الحد الفاصل بين الماء الدافئ العلوي والماء البارد العميق.`,tags:['basin','thermo']},
+  {d:25,h:'ENSO: ظاهرة واحدة بوجهين',p:`اسمها العلمي ENSO، أي النينيو والتذبذب الجنوبي. النينيو والنينيا هما الطوران الدافئ والبارد في المحيط، والتذبذب الجنوبي هو الوجه الجوي لنفس الظاهرة.`,tags:['basin']},
+  {d:25,h:'تتكرر كل 2 إلى 7 سنوات',p:`تتكرر الظاهرة بشكل غير منتظم كل سنتين إلى سبع سنوات تقريباً، وتبلغ ذروتها غالباً في نهاية السنة. الاسمان إسبانيان: «النينيو» أي الصبي، لأن صيادي بيرو لاحظوا الماء الدافئ قرب عيد الميلاد، و«النينيا» أي الفتاة.`,tags:['basin']},
+  {d:27,h:'ماذا سنتابع؟',p:`نبدأ بالحالة المحايدة ودورة ووكر، ثم النينيو، ثم النينيا، ثم الدورات المرتبطة بهما: تغذية بيركنز الراجعة، وموجات كلفن وروسبي، ودورة هادلي، وثنائي القطب في المحيط الهندي، وتذبذب مادن–جوليان. يمكنك الإيقاف المؤقت أو التسريع أو القفز بين المشاهد في أي وقت.`,tags:['basin']}
+ ]},
+ {id:'walker', name:'دورة ووكر', color:'#6FB3A8', caps:[
+  {d:30,h:'الحالة المحايدة',p:`في الأحوال العادية تهبّ رياح التجارة من الشرق إلى الغرب على سطح المحيط الاستوائي، وتدفع معها الماء الدافئ نحو الغرب.`,tags:['trade']},
+  {d:35,h:'حوض الماء الدافئ',p:`تتجمع المياه الدافئة قرب إندونيسيا بحرارة تتجاوز 28 درجة مئوية، فيتكوّن «الحوض الدافئ»، وهو من أدفأ مساحات المحيطات على الأرض.`,tags:['warmpool']},
+  {d:35,h:'الهواء يصعد',p:`فوق الماء الدافئ يسخن الهواء الرطب ويصعد، فتتكاثف الغيوم وتهطل أمطار غزيرة. لذلك تُعدّ إندونيسيا وغرب المحيط الهادئ من أغزر مناطق العالم أمطاراً.`,tags:['rise']},
+  {d:30,h:'تدفق علوي نحو الشرق',p:`على ارتفاع يتراوح بين 10 و15 كيلومتراً يتحرك الهواء شرقاً، فيُكمل الدورة فوق المحيط.`,tags:['upper']},
+  {d:30,h:'الهواء يهبط',p:`في الشرق يبرد الهواء ويهبط فوق المياه الباردة قرب أمريكا الجنوبية، فتقلّ الغيوم ويسود الجفاف على سواحل بيرو.`,tags:['sink']},
+  {d:35,h:'هذه هي دورة ووكر',p:`الحلقة المغلقة (صعود في الغرب، وتدفق علوي شرقاً، وهبوط في الشرق، ورياح سطحية غرباً) هي دورة ووكر. سُميت على اسم السير جلبرت ووكر الذي درس التذبذب الجنوبي في عشرينيات القرن الماضي، وأطلق الاسم لاحقاً يعقوب بيركنز عام 1969.`,tags:['trade','rise','upper','sink']},
+  {d:35,h:'ميل الثيرموكلاين',p:`الرياح التجارية الشرقية تكدّس الماء الدافئ غرباً، فيصبح الثيرموكلاين عميقاً في الغرب (نحو 150 إلى 200 متر) وضحلاً في الشرق (نحو 50 متراً)، ويعلو سطح البحر في الغرب عنه في الشرق بنحو 40 إلى 60 سنتيمتراً.`,tags:['tilt','thermo']},
+  {d:35,h:'صعود الماء البارد',p:`في الشرق تدفع الرياح المياه السطحية بعيداً عن الساحل، فتصعد المياه الباردة الغنية بالمغذيات من الأعماق، وهذا سر ثراء مصايد بيرو بالأنشوجة.`,tags:['upwell','coldtongue']},
+  {d:35,h:'ثلاثة عناصر مترابطة',p:`الحرارة والرياح والضغط مترابطة: ضغط مرتفع في الشرق ومنخفض في الغرب هو ما يدفع رياح التجارة، وأي تغيير في أحدها ينعكس على الآخرين.`,tags:['pressure','trade']}
+ ]},
+ {id:'elnino', name:'النينيو', color:'#F0A24B', caps:[
+  {d:30,h:'بداية الاضطراب',p:`ينشأ النينيو عندما تضعف رياح التجارة، وغالباً بعد هبّات رياح غربية قصيرة فوق غرب المحيط.`,tags:['wwb']},
+  {d:35,h:'الماء الدافئ يتحرك شرقاً',p:`مع ضعف الرياح لا يبقى الماء الدافئ مكدّساً في الغرب، فينزلق شرقاً على امتداد خط الاستواء.`,tags:['warmpool']},
+  {d:35,h:'الثيرموكلاين يتسطّح',p:`ينخفض ميل الثيرموكلاين: يصير أضحل في الغرب وأعمق في الشرق، فتتراجع المياه الباردة المصعودة قرب سواحل أمريكا الجنوبية.`,tags:['tilt','thermo']},
+  {d:35,h:'تضعف دورة ووكر',p:`ينتقل الحوض الدافئ نحو وسط المحيط، وتنتقل معه منطقة الصعود والأمطار، فتضعف دورة ووكر وتنكمش حلقتها.`,tags:['rise','upper','trade']},
+  {d:40,h:'حلقة التغذية الراجعة',p:`الماء الأدفأ في الشرق يُضعف فرق الضغط، فتضعف الرياح أكثر، فيدفأ الشرق أكثر. هذه تغذية راجعة موجبة تضخّم اضطراباً صغيراً إلى ظاهرة كبيرة، وسنعود إليها لاحقاً.`,tags:['trade','warmpool']},
+  {d:40,h:'كيف نعرف أنه نينيو؟',p:`يُعلن النينيو عندما يزيد متوسط حرارة سطح البحر في منطقة نينيو 3.4 على المعتاد بنصف درجة مئوية أو أكثر لعدة أشهر متتالية (خمس فترات متداخلة من ثلاثة أشهر في معيار NOAA)، ويكون مؤشر التذبذب الجنوبي سالباً.`,tags:['index']},
+  {d:40,h:'الذروة',p:`في النينيو القوي يتجاوز الشذوذ الحراري درجتين مئويتين، كما حدث في 1982–1983 و1997–1998 و2015–2016.`,tags:['index','peak']},
+  {d:35,h:'تغيّر الطقس العالمي',p:`تهاجر الأمطار شرقاً: جفاف في إندونيسيا وأستراليا، وفيضانات في بيرو والإكوادور، وتتأثر مناطق بعيدة عبر ما يسمى «الاتصالات عن بُعد» في الغلاف الجوي.`,tags:['impact']},
+  {d:35,h:'المصايد والنظم البيئية',p:`يضعف صعود المياه الباردة فتقل الأنشوجة وتتراجع الطيور البحرية، ويحدث ابيضاض للشعاب المرجانية في المياه الدافئة.`,tags:['upwell']},
+  {d:35,h:'النهاية',p:`يستمر النينيو عادة بين 9 و12 شهراً، ثم يضعف تدريجياً مع تغيّر حرارة المحيط تحت السطح، وقد يعقبه حياد أو نينيا.`,tags:[]}
+ ]},
+ {id:'lanina', name:'النينيا', color:'#5CC3E0', caps:[
+  {d:30,h:'الوجه المقابل',p:`النينيا ليست غياب النينيو، بل طور بارد معاكس: تقوى رياح التجارة وتبرد مياه شرق ووسط الهادئ الاستوائي.`,tags:['trade']},
+  {d:35,h:'رياح أقوى',p:`تشتد رياح التجارة فتكدّس مزيداً من الماء الدافئ في الغرب، ويتراجع الحوض الدافئ غرباً ويزداد تركّزه.`,tags:['trade','warmpool']},
+  {d:35,h:'ثيرموكلاين أشد ميلاً',p:`يزداد ميل الثيرموكلاين: أعمق في الغرب وأقرب إلى السطح في الشرق، فيزداد صعود الماء البارد.`,tags:['tilt','thermo']},
+  {d:35,h:'لسان بارد ممتد',p:`يمتد «اللسان البارد» غرباً على امتداد خط الاستواء، وتنخفض حرارة السطح عن المعتاد.`,tags:['coldtongue','upwell']},
+  {d:35,h:'ووكر أقوى',p:`تقوى دورة ووكر: صعود أشد وأمطار أغزر في الغرب، وهبوط أشد وجفاف أكبر في الشرق.`,tags:['rise','sink']},
+  {d:35,h:'المؤشرات',p:`في النينيا ينخفض الشذوذ الحراري في منطقة نينيو 3.4 إلى نصف درجة مئوية تحت المعتاد أو أقل، ويصبح مؤشر التذبذب الجنوبي موجباً.`,tags:['index']},
+  {d:35,h:'التأثيرات',p:`تميل الأمطار إلى الزيادة فوق إندونيسيا وأستراليا، ويزداد الجفاف في سواحل بيرو وجنوب الولايات المتحدة، وتتراجع أمطار الخريف في شرق أفريقيا؛ وقد ارتبطت موجة الجفاف الطويلة في القرن الأفريقي (2020–2023) جزئياً بنينيا ممتدة.`,tags:['impact']},
+  {d:30,h:'مثال تاريخي',p:`شهدت أستراليا فيضانات واسعة خلال نينيا 2010–2011 القوية.`,tags:['impact']},
+  {d:30,h:'تدوم أطول',p:`تدوم النينيا عادة من سنة إلى ثلاث سنوات، فقد شهد العالم نينيا ثلاثية متتالية بين 2020 و2023.`,tags:[]}
+ ]},
+ {id:'bjerknes', name:'تغذية بيركنز', color:'#B79BE8', caps:[
+  {d:25,h:'حلقة بيركنز',p:`في عام 1969 فسّر يعقوب بيركنز كيف يتضخم الاضطراب الصغير: المحيط يغيّر الرياح، والرياح تغيّر المحيط.`,tags:['loop']},
+  {d:30,h:'خطوة بخطوة',p:`الشرق يدفأ، فيقلّ فرق الضغط بين الغرب والشرق، فتضعف رياح التجارة، فيقلّ صعود المياه الباردة ويتعمّق الماء الدافئ شرقاً، فيدفأ الشرق أكثر.`,tags:['loop']},
+  {d:30,h:'تغذية راجعة موجبة',p:`الحلقة تدور في اتجاه واحد وتزداد قوتها حتى تبلغ حدودها الفيزيائية.`,tags:['loop']},
+  {d:25,h:'وفي النينيا',p:`عندما يبرد الشرق تعمل الحلقة نفسها بالاتجاه المعاكس فتعمّق البرودة. فمن يكبح الحلقة ويقلبها؟ هذا ما نراه في المشهد التالي.`,tags:['loop','cold']}
+ ]},
+ {id:'waves', name:'كلفن وروسبي', color:'#E0B84F', caps:[
+  {d:22,h:'هبّة رياح غربية',p:`تبدأ القصة بهبّة رياح غربية قصيرة فوق غرب الهادئ تدفع الماء الدافئ شرقاً.`,tags:['wwb']},
+  {d:28,h:'موجة كلفن الدافئة',p:`تتولد موجة كلفن تعمّق الثيرموكلاين وتنتقل شرقاً بسرعة نحو 2 إلى 3 أمتار في الثانية، فتقطع المحيط خلال شهرين إلى ثلاثة تقريباً.`,tags:['kelvin']},
+  {d:30,h:'موجات روسبي',p:`تنشأ في المقابل موجات روسبي الباردة التي تسير غرباً، وهي أبطأ بنحو ثلاث مرات.`,tags:['rossby']},
+  {d:25,h:'الانعكاس غرباً',p:`عند الحدود الغربية للمحيط تنعكس موجات روسبي كموجات كلفن باردة تعود شرقاً.`,tags:['reflect']},
+  {d:25,h:'قلب الظاهرة',p:`حين تصل موجة كلفن الباردة إلى الشرق ترفع الثيرموكلاين وتبرّد السطح فيتراجع النينيو. هذا تفسير «المذبذب المتأخر»، ومعه «مذبذب الشحن والتفريغ»: مخزون الحرارة يُشحن قبل النينيو ويُفرَّغ بعده.`,tags:['kelvinup']}
+ ]},
+ {id:'hadley', name:'دورة هادلي', color:'#E58F6E', caps:[
+  {d:25,h:'دورة هادلي',p:`إلى جانب دورة ووكر الأفقية توجد دورة هادلي الرأسية بين الشمال والجنوب: يصعد الهواء قرب خط الاستواء في نطاق التقارب المداري ويتجه نحو القطبين علواً، ثم يهبط عند خطي عرض 30 تقريباً حيث الصحارى.`,tags:['hadley']},
+  {d:30,h:'ما صلتها بالظاهرة؟',p:`ENSO تغيّر توزيع الحرارة الاستوائية، فتتغير قوة دورة هادلي وموقع نطاق الأمطار. في النينيو تميل الدورة إلى القوة فوق وسط وشرق الهادئ، وينتقل نطاق الأمطار نحو خط الاستواء.`,tags:['hadley']},
+  {d:35,h:'من المدارين إلى العروض الوسطى',p:`هكذا تنتقل الإشارة من المحيط الاستوائي إلى خطوط العرض الوسطى، فتتغير مسارات العواصف والأمطار الشتوية، ويتأثر الطقس في أمريكا الشمالية وأفريقيا وآسيا.`,tags:['hadley']}
+ ]},
+ {id:'iod', name:'ثنائي القطب الهندي', color:'#7BC48A', caps:[
+  {d:25,h:'ثنائي القطب الهندي (IOD)',p:`في المحيط الهندي ظاهرة مشابهة تسمى ثنائي القطب (IOD): فرق حراري بين غرب المحيط قرب أفريقيا وشرقه قرب سومطرة.`,tags:['iod']},
+  {d:30,h:'الطور الموجب',p:`في الطور الموجب يدفأ الغرب ويبرد الشرق، وتتحول الأمطار نحو شرق أفريقيا، فتزداد أمطار الخريف (أكتوبر–ديسمبر) في الصومال وكينيا وجنوب إثيوبيا.`,tags:['iod']},
+  {d:25,h:'الطور السالب',p:`في الطور السالب ينعكس النمط: شرق أدفأ وغرب أبرد، فتقل أمطار شرق أفريقيا وتزداد أمطار إندونيسيا وأستراليا.`,tags:['iod']},
+  {d:20,h:'علاقته بالنينيو',p:`غالباً يتزامن الطور الموجب مع النينيو، فيجتمع تأثيرهما على أمطار شرق أفريقيا، كما حدث في فيضانات 1997.`,tags:['iod']}
+ ]},
+ {id:'mjo', name:'تذبذب مادن–جوليان', color:'#8FB6E8', caps:[
+  {d:25,h:'تذبذب مادن–جوليان (MJO)',p:`هو نبضة من الغيوم والأمطار تتحرك شرقاً حول المناطق المدارية بسرعة نحو 5 أمتار في الثانية، وتتكرر كل 30 إلى 60 يوماً تقريباً.`,tags:['mjo']},
+  {d:35,h:'من الهندي إلى الهادئ',p:`تنشأ فوق المحيط الهندي ثم تعبر القارة البحرية وتصل غرب الهادئ؛ خلفها رياح سطحية غربية، وأمامها رياح شرقية.`,tags:['mjo']},
+  {d:30,h:'الشرارة المحتملة',p:`عندما تقوى النبضة قد تولّد هبّات رياح غربية فوق غرب الهادئ تُطلق موجات كلفن دافئة، فتمنح الظاهرة الأطول (ENSO) شرارتها من اضطراب أقصر (MJO).`,tags:['mjo','wwb']}
+ ]},
+ {id:'impacts', name:'التأثيرات', color:'#E8C86A', caps:[
+  {d:30,h:'أثر الظاهرة على الأمطار',p:`تُظهر الأعمدة ميل الأمطار في مناطق مختارة: الأزرق أمطار أكثر والبرتقالي أمطار أقل من المعتاد. راقب كيف ينقلب النمط بين النينيو والنينيا.`,tags:['bars']},
+  {d:35,h:'السودان والهضبة الإثيوبية',p:`يميل النينيو إلى تقليل أمطار الصيف (يونيو–سبتمبر) فوق الهضبة الإثيوبية وأجزاء من السودان، فتنخفض إيرادات النيل الأزرق، بينما تميل النينيا إلى زيادتها. هذه علاقة إحصائية وليست قاعدة ثابتة.`,tags:['bars']},
+  {d:35,h:'شرق أفريقيا والجنوب الأفريقي',p:`يزيد النينيو أمطار الخريف في شرق أفريقيا، ويجلب جفافاً إلى جنوب أفريقيا؛ أما النينيا فتفعل العكس غالباً.`,tags:['bars']},
+  {d:30,h:'المراقبة والتوقع',p:`تُراقب الظاهرة بعوامات المحيط الاستوائي والأقمار الصناعية ونماذج التنبؤ، ويتيح الإنذار المبكر قبل أشهر الاستعداد في الزراعة وإدارة المياه والكوارث.`,tags:['bars']}
+ ]},
+ {id:'end', name:'الخلاصة', color:'#B7D0D8', caps:[
+  {d:25,h:'الخلاصة',p:`النينيو والنينيا طوران لتذبذب واحد: رياح التجارة وحرارة المحيط وضغط الهواء تتغير معاً، ودورة ووكر هي حلقة الوصل بين المحيط والغلاف الجوي.`,tags:['basin']},
+  {d:25,h:'الدورات المساندة',p:`تغذية بيركنز تضخّم، وموجات كلفن وروسبي تُعيد الضبط، ودورة هادلي تنقل الأثر شمالاً وجنوباً، وIOD وMJO يعدّلان الإيقاع.`,tags:['basin']},
+  {d:20,h:'شكراً لمتابعتك',p:`إعداد وتصميم: النذير إسحق (Elnzer Eshak)، المدير التنفيذي لـ NOC Sudan.`,tags:['basin']}
+ ]}
+];
+let acc = 0; const CAPS = [];
+SC.forEach((s,si) => { s.start = acc; s.caps.forEach((c,ci) => { c.t0 = acc; acc += c.d; c.t1 = acc; c.si = si; c.ci = ci; CAPS.push(c); }); s.end = acc; });
+if (acc !== TOTAL) console.warn('Total duration mismatch', acc);
+
+/* ---------- المنحنيات الزمنية ---------- */
+const KE = [[0,0],[420,0],[440,.05],[470,.2],[500,.45],[540,.7],[575,.9],[620,1],[700,1],[740,.6],[775,.15],[790,-.1],
+ [830,-.5],[870,-.85],[900,-1],[1000,-1],[1050,-.5],[1078,-.05],[1090,0],[1160,1],[1167,.9],[1180,-.3],[1190,-.3],
+ [1212,-.25],[1235,.5],[1250,.9],[1295,.85],[1308,.5],[1316,-.3],[1320,-.5],[1345,.9],[1385,-.9],[1410,0],[1490,0],
+ [1510,0],[1565,0],[1600,.5],[1630,1],[1660,1],[1685,-1],[1715,-1],[1730,0],[1800,0]];
+const KD = [[0,0],[1410,0],[1430,.1],[1448,1],[1462,1],[1476,-1],[1488,-1],[1500,.8],[1510,.8],[1530,0],[1800,0]];
+function curve(K,t){
+  if (t <= K[0][0]) return K[0][1];
+  for (let i=1;i<K.length;i++){
+    if (t <= K[i][0]){ const u=(t-K[i-1][0])/(K[i][0]-K[i-1][0]); const s=u*u*(3-2*u); return lerp(K[i-1][1],K[i][1],s); }
+  }
+  return K[K.length-1][1];
+}
+
+/* ---------- لوحة الرسم ---------- */
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W=360, H=310, dpr=1;
+function resize(){
+  const r = $('stage').getBoundingClientRect();
+  W = Math.round(clamp(r.width || 360, 280, 560)); H = Math.round(W*0.88);
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = W*dpr; cv.height = H*dpr; cv.style.width = W+'px'; cv.style.height = H+'px';
+}
+const RAMP=[[18,[16,78,138]],[21,[22,120,170]],[24,[70,176,176]],[26.5,[200,220,140]],[28,[246,208,110]],[29.5,[240,140,66]],[31,[222,72,56]]];
+function tcol(T,a=1){
+  let c;
+  if (T<=RAMP[0][0]) c=RAMP[0][1];
+  else if (T>=RAMP[RAMP.length-1][0]) c=RAMP[RAMP.length-1][1];
+  else { for(let i=1;i<RAMP.length;i++){ if(T<=RAMP[i][0]){ const u=(T-RAMP[i-1][0])/(RAMP[i][0]-RAMP[i-1][0]); const p=RAMP[i-1][1],q=RAMP[i][1]; c=[lerp(p[0],q[0],u),lerp(p[1],q[1],u),lerp(p[2],q[2],u)]; break; } } }
+  return `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+}
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function txt(s,x,y,{size=11,color='#fff',weight=600,align='center',alpha=1}={}){
+  ctx.save(); ctx.globalAlpha=alpha; ctx.font=`${weight} ${size}px ${FONT}`; ctx.direction='rtl'; ctx.textAlign=align; ctx.textBaseline='middle'; ctx.fillStyle=color; ctx.fillText(s,x,y); ctx.restore();
+}
+function pill(s,x,y,{size=11,bg='rgba(5,28,43,.82)',fg='#fff',border=null,alpha=1}={}){
+  ctx.save(); ctx.globalAlpha=alpha; ctx.font=`700 ${size}px ${FONT}`; ctx.direction='rtl';
+  const tw=ctx.measureText(s).width, ph=size+9, pw=tw+16;
+  const px=clamp(x-pw/2,3,W-pw-3);
+  rr(px,y-ph/2,pw,ph,ph/2); ctx.fillStyle=bg; ctx.fill(); if(border){ ctx.strokeStyle=border; ctx.lineWidth=1.2; ctx.stroke(); }
+  ctx.fillStyle=fg; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(s,px+pw/2,y+.5); ctx.restore();
+}
+function arrow(x1,y1,x2,y2,color,lw=2,head=7){
+  const a=Math.atan2(y2-y1,x2-x1);
+  ctx.save(); ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=lw; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2-Math.cos(a)*head*.6,y2-Math.sin(a)*head*.6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2,y2); ctx.lineTo(x2-Math.cos(a-.45)*head,y2-Math.sin(a-.45)*head); ctx.lineTo(x2-Math.cos(a+.45)*head,y2-Math.sin(a+.45)*head); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function cloud(cx,cy,r,a=.9,col='235,243,248'){
+  ctx.save(); ctx.fillStyle=`rgba(${col},${a})`;
+  [[0,0,1],[-.9,.25,.75],[.9,.25,.75],[-.4,-.45,.7],[.45,-.4,.65],[0,.4,.8]].forEach(([dx,dy,k])=>{ ctx.beginPath(); ctx.arc(cx+dx*r,cy+dy*r,r*k,0,6.283); ctx.fill(); });
+  ctx.restore();
+}
+function sun(x,y,r){
+  ctx.save(); ctx.fillStyle='rgba(255,221,130,.95)'; ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.fill();
+  ctx.strokeStyle='rgba(255,221,130,.8)'; ctx.lineWidth=1.4;
+  for(let i=0;i<8;i++){ const a=i*Math.PI/4; ctx.beginPath(); ctx.moveTo(x+Math.cos(a)*(r+2),y+Math.sin(a)*(r+2)); ctx.lineTo(x+Math.cos(a)*(r+5),y+Math.sin(a)*(r+5)); ctx.stroke(); }
+  ctx.restore();
+}
+function rain(cx,topY,botY,width,ph,n=14){
+  ctx.save(); ctx.strokeStyle='rgba(170,218,255,.85)'; ctx.lineWidth=1.3;
+  for(let i=0;i<n;i++){
+    const rx=Math.sin(i*12.9898)*.5+.5; const x=cx+(rx-.5)*width; const len=botY-topY;
+    const y=topY+((ph*60+i*(len/n)*1.7)%len);
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-1.5,Math.min(botY,y+7)); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ---------- حوض المحيط ---------- */
+function drawBasin(cfg){
+  const y0=(cfg.y0||.40)*H, yb=.93*H, Ho=yb-y0;
+  const sg=ctx.createLinearGradient(0,0,0,y0); sg.addColorStop(0,cfg.skyTop||'#16445F'); sg.addColorStop(1,cfg.skyBot||'#4A88A3');
+  ctx.fillStyle=sg; ctx.fillRect(0,0,W,y0);
+  ctx.fillStyle='#08283C'; ctx.fillRect(0,yb,W,H-yb);
+  const N=Math.ceil(W/5);
+  const thAt=xn=>clamp(cfg.therm(xn)+(cfg.eta?cfg.eta(xn):0),.03,.9);
+  for(let i=0;i<N;i++){
+    const x0=i*W/N, x1=(i+1)*W/N+.8, xn=(i+.5)/N, T=cfg.T(xn), th=thAt(xn);
+    const g=ctx.createLinearGradient(0,y0,0,yb);
+    const p1=clamp(th-.08,.005,.95), p2=clamp(th+.06,p1+.01,.99);
+    g.addColorStop(0,tcol(T)); g.addColorStop(p1,tcol(T-2.2)); g.addColorStop(p2,'#12547F'); g.addColorStop(1,'#0A2E4A');
+    ctx.fillStyle=g; ctx.fillRect(x0,y0,x1-x0,Ho);
+  }
+  ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(0,y0); ctx.lineTo(W,y0); ctx.stroke();
+  ctx.save(); ctx.setLineDash([6,4]); ctx.strokeStyle='rgba(255,255,255,.88)'; ctx.lineWidth=1.7; ctx.beginPath();
+  for(let i=0;i<=60;i++){ const xn=i/60, x=xn*W, y=y0+thAt(xn)*Ho; if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+  ctx.stroke(); ctx.restore();
+  return {y0,yb,Ho,thAt};
+}
+function landEnds(g,wl,el){
+  const {y0,yb}=g;
+  ctx.fillStyle='#35604D'; ctx.beginPath(); ctx.moveTo(0,y0-.05*H); ctx.quadraticCurveTo(.03*W,y0-.09*H,.06*W,y0-.015*H);
+  ctx.lineTo(.075*W,y0+.05*H); ctx.lineTo(.05*W,yb); ctx.lineTo(0,yb); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#5C5348'; ctx.beginPath(); ctx.moveTo(W,.19*H); ctx.lineTo(.965*W,.25*H); ctx.lineTo(.95*W,.31*H); ctx.lineTo(.935*W,y0-.01*H);
+  ctx.lineTo(.925*W,y0+.06*H); ctx.lineTo(.9*W,yb); ctx.lineTo(W,yb); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='rgba(240,246,248,.9)'; ctx.beginPath(); ctx.moveTo(W,.19*H); ctx.lineTo(.975*W,.225*H); ctx.lineTo(.985*W,.235*H); ctx.lineTo(W,.25*H); ctx.closePath(); ctx.fill();
+  txt(wl,.17*W,.965*H,{size:10,color:'rgba(233,244,245,.85)'}); txt(el,.83*W,.965*H,{size:10,color:'rgba(233,244,245,.85)'});
+  [['0',0],['100 م',1/3],['200 م',2/3]].forEach(([s,f])=>{ txt(s,3,y0+g.Ho*f+(f?0:7),{size:9,align:'right',color:'rgba(233,244,245,.8)'}); });
+}
+
+/* ---------- حالة المحيط الهادئ ---------- */
+function pacCfg(e){
+  const cW = e>=0 ? .42+.30*e : .42+.22*e;
+  const c = Math.max(.07, cW-.2);
+  const xs = .88+.06*e;
+  const warm = 29.5+.4*e, cold = 23+2.4*e;
+  const k = 1-.85*e, a = clamp(.21*k,-.05,.30), m=.33;
+  return {e,cW,c,xs,
+    T:x=>cold+(warm-cold)*sig((cW-x)/.09),
+    therm:x=>Math.max(.03,m+a*Math.cos(Math.PI*x))};
+}
+
+/* حلقة هواء عامة: صعود عند xA وهبوط عند xB */
+function airLoop(xA,xB,ys,yt,n,speedPx,ph,cols,alpha=1){
+  const L1=Math.max(8,Math.abs(xB-xA)), L2=Math.abs(ys-yt), P=2*L1+2*L2, d1=Math.sign(xA-xB)||1;
+  ctx.save(); ctx.globalAlpha=alpha*.18; ctx.strokeStyle='#fff'; ctx.lineWidth=1; ctx.setLineDash([3,4]);
+  ctx.beginPath(); ctx.moveTo(xB,ys); ctx.lineTo(xA,ys); ctx.lineTo(xA,yt); ctx.lineTo(xB,yt); ctx.closePath(); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.globalAlpha=alpha; ctx.lineCap='round';
+  for(let i=0;i<n;i++){
+    const s=((i/n)*P+ph*speedPx)%P; let x,y,dx=0,dy=0,col;
+    if(s<L1){ x=xB+d1*s; y=ys; dx=d1; col=cols[0]; }
+    else if(s<L1+L2){ const q=s-L1; x=xA; y=ys-q*Math.sign(ys-yt); dy=-Math.sign(ys-yt); col=cols[1]; }
+    else if(s<2*L1+L2){ const q=s-L1-L2; x=xA-d1*q; y=yt; dx=-d1; col=cols[2]; }
+    else { const q=s-2*L1-L2; x=xB; y=yt+q*Math.sign(ys-yt); dy=Math.sign(ys-yt); col=cols[3]; }
+    ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(x-dx*8,y-dy*8); ctx.lineTo(x,y); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x,y,2,0,6.283); ctx.fill();
+  }
+  ctx.restore();
+  return {L1,L2,d1};
+}
+function legArrow(x,y,dir,len,col){ // dir: 'l','r','u','d'
+  const o={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]}[dir];
+  arrow(x-o[0]*len/2,y-o[1]*len/2,x+o[0]*len/2,y+o[1]*len/2,col,3,9);
+}
+
+function drawPacific(e, tags, ph, eta){
+  const cfg=pacCfg(e); if(eta) cfg.eta=eta;
+  const g=drawBasin(cfg); const {y0,Ho}=g;
+  landEnds(g,'غرب الهادئ (إندونيسيا)','شرق الهادئ (أمريكا الجنوبية)');
+  const has=t=>tags.includes(t);
+  /* صعود المياه الباردة */
+  const up=clamp(1-.9*e,.1,1.9);
+  ctx.save(); ctx.strokeStyle=`rgba(150,232,255,${clamp(.35+.35*up,.3,.95)})`; ctx.fillStyle=ctx.strokeStyle; ctx.lineWidth=2;
+  for(let i=0;i<4;i++){
+    const x=(.80+i*.05)*W, base=y0+g.thAt(.82)*Ho+8, len=Math.min(base-y0-4,24*up+6);
+    const off=((ph*18+i*9)%len); const yy=base-off;
+    ctx.beginPath(); ctx.moveTo(x,yy+10); ctx.lineTo(x,yy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x,yy-4); ctx.lineTo(x-3,yy+2); ctx.lineTo(x+3,yy+2); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  /* دورة ووكر */
+  const ys=.352*H, yt=.16*H, xc=cfg.c*W, xs=cfg.xs*W;
+  const w=clamp(1-.65*e,.25,1.65), conv=clamp(1-.3*e,.55,1.3);
+  const cy=.2*H, cr=.05*W*(.75+.4*conv);
+  cloud(xc,cy,cr,.78); rain(xc,cy+cr*.9,ys+.02*H,cr*2.2,ph,Math.round(10+8*conv));
+  sun(clamp(xs+.02*W,.12*W,.93*W),.065*H,.026*H);
+  const lp=airLoop(xc,xs,ys,yt,46,55*w,ph,['rgba(214,238,255,.95)','rgba(255,196,120,.98)','rgba(214,238,255,.95)','rgba(190,222,255,.95)']);
+  const aw=6+7*w;
+  legArrow((xc+xs)/2,ys,'l',aw+10,'rgba(255,255,255,.95)'); legArrow((xc+xs)/2,yt,'r',aw+10,'rgba(255,255,255,.85)');
+  /* تلميحات حسب الشرح */
+  if(has('trade')) pill('رياح التجارة الشرقية',(xc+xs)/2,ys-.05*H,{border:'rgba(255,255,255,.5)'});
+  if(has('rise')) pill('هواء صاعد وأمطار',xc,.055*H,{border:'rgba(255,196,120,.9)'});
+  if(has('upper')) pill('تدفق علوي نحو الشرق',(xc+xs)/2,yt-.055*H,{});
+  if(has('sink')) pill('هواء هابط وجفاف',xs-.02*W,.255*H,{border:'rgba(190,222,255,.9)'});
+  if(has('warmpool')){
+    const a=.55+.35*Math.sin(ph*3);
+    ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle=`rgba(255,226,160,${a})`; ctx.lineWidth=2; rr(2,y0+2,Math.max(30,cfg.cW*W-2),.1*H,6); ctx.stroke(); ctx.restore();
+    pill('حوض الماء الدافئ',Math.max(55,cfg.cW*W*.5),y0+.15*H,{border:'rgba(255,226,160,.9)'});
+  }
+  if(has('coldtongue')){
+    const a=.55+.35*Math.sin(ph*3);
+    ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle=`rgba(150,232,255,${a})`; ctx.lineWidth=2; const x1=Math.min(W-30,cfg.cW*W+8); rr(x1,y0+2,W-x1-4,.1*H,6); ctx.stroke(); ctx.restore();
+    pill('اللسان البارد',(x1+W)/2-8,y0+.15*H,{border:'rgba(150,232,255,.9)'});
+  }
+  if(has('thermo')) pill('الثيرموكلاين',.5*W,y0+g.thAt(.5)*Ho-.045*H,{size:10.5});
+  if(has('tilt')){
+    pill(`≈ ${Math.round(g.thAt(.1)*300)} م`,.16*W,y0+g.thAt(.1)*Ho+.07*H,{size:10.5,border:'rgba(255,255,255,.5)'});
+    pill(`≈ ${Math.round(g.thAt(.9)*300)} م`,.80*W,y0+g.thAt(.9)*Ho+.07*H,{size:10.5,border:'rgba(255,255,255,.5)'});
+  }
+  if(has('upwell')) pill('صعود المياه الباردة',.80*W,y0+.55*Ho,{border:'rgba(150,232,255,.8)'});
+  if(has('wwb')){
+    const a=.6+.4*Math.sin(ph*4);
+    ctx.save(); ctx.globalAlpha=a; arrow(.1*W,ys-.07*H,.34*W,ys-.07*H,'rgba(255,214,120,1)',4,12); ctx.restore();
+    pill('هبّة رياح غربية',.22*W,ys-.135*H,{border:'rgba(255,214,120,.9)'});
+  }
+  if(has('pressure')){ pill('ضغط منخفض (L)',xc,.115*H,{}); pill('ضغط مرتفع (H)',xs-.03*W,.125*H,{}); }
+  if(has('impact')) pill(e>.3?'الأمطار تهاجر شرقاً':e<-.3?'الأمطار تتركّز غرباً':'توزيع الأمطار',xc,.115*H,{border:'rgba(255,255,255,.5)'});
+  if(has('index')||has('peak')){
+    const x1=.44*W,x2=.75*W; ctx.save(); ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.setLineDash([4,3]); rr(x1,y0-.012*H,x2-x1,.11*H,5); ctx.stroke(); ctx.restore();
+    const an=2.2*e; pill(`نينيو 3.4: ${an>=0?'+':''}${an.toFixed(1)} °م`,(x1+x2)/2,y0+.185*H,{border:'#fff'});
+  }
+  if(has('kelvin')) pill('موجة كلفن: شرقاً (سريعة)',.5*W,.115*H,{border:'rgba(255,214,120,.9)'});
+  if(has('rossby')) pill('موجة روسبي: غرباً (أبطأ ×3)',.5*W,.115*H,{border:'rgba(150,232,255,.9)'});
+  if(has('reflect')) pill('انعكاس عند الحدود الغربية',.28*W,.115*H,{border:'rgba(150,232,255,.9)'});
+  if(has('kelvinup')) pill('كلفن باردة تصل الشرق: نهاية النينيو',.5*W,.115*H,{border:'rgba(150,232,255,.9)'});
+  return {cfg,g};
+}
+
+/* ---------- بيركنز ---------- */
+function drawLoop(e,t,ph){
+  ctx.fillStyle='#0C3248'; ctx.fillRect(0,0,W,H);
+  const cold=t>=1167, col=cold?'#74D6EC':'#F5A83C';
+  txt('حلقة بيركنز: تغذية راجعة موجبة',W/2,.05*H,{size:13,weight:800,color:'#E9F4F5'});
+  const N=cold?
+   ['الشرق يبرد','يزداد فرق الضغط بين الغرب والشرق','تقوى رياح التجارة','يزداد صعود المياه الباردة']:
+   ['الشرق يدفأ','يقلّ فرق الضغط بين الغرب والشرق','تضعف رياح التجارة','يقلّ صعود الماء البارد ويتعمّق الدافئ شرقاً'];
+  const nw=.42*W, nh=.17*H;
+  const pos=[[.5,.2],[.76,.46],[.5,.72],[.24,.46]].map(([a,b])=>[a*W,b*H]);
+  const act=Math.floor(ph/2.4)%4, prog=(ph%2.4)/2.4;
+  for(let i=0;i<4;i++){
+    const [x1,y1]=pos[i],[x2,y2]=pos[(i+1)%4];
+    const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy), ux=dx/len, uy=dy/len;
+    const sx=x1+ux*(nw*.42), sy=y1+uy*(nh*.62), ex=x2-ux*(nw*.42), ey=y2-uy*(nh*.62);
+    arrow(sx,sy,ex,ey,'rgba(233,244,245,.55)',2,9);
+    if(i===act){ const px=lerp(sx,ex,prog), py=lerp(sy,ey,prog); ctx.fillStyle=col; ctx.beginPath(); ctx.arc(px,py,5,0,6.283); ctx.fill(); }
+  }
+  for(let i=0;i<4;i++){
+    const [x,y]=pos[i], on=i===act;
+    rr(x-nw/2,y-nh/2,nw,nh,10); ctx.fillStyle=on?'#17566F':'#124158'; ctx.fill(); ctx.strokeStyle=on?col:'rgba(120,170,190,.6)'; ctx.lineWidth=on?2.5:1.2; ctx.stroke();
+    ctx.save(); ctx.font=`700 11.5px ${FONT}`; ctx.direction='rtl'; const words=N[i].split(' '); const lines=[]; let cur='';
+    words.forEach(w=>{ const tt=cur?cur+' '+w:w; if(ctx.measureText(tt).width>nw-14&&cur){lines.push(cur);cur=w;} else cur=tt; }); lines.push(cur); ctx.restore();
+    const lh=14, y00=y-(lines.length-1)*lh/2;
+    lines.forEach((ln,k)=>txt(ln,x,y00+k*lh,{size:11.5,weight:700,color:on?'#fff':'#D2E6EB'}));
+  }
+  txt('+',.5*W,.46*H,{size:34,weight:800,color:col});
+  const an=2.2*e, bw=.6*W, bx=(W-bw)/2, by=.89*H;
+  rr(bx,by,bw,10,5); ctx.fillStyle='rgba(255,255,255,.12)'; ctx.fill();
+  const mag=clamp(Math.abs(e),0,1)*bw/2; ctx.fillStyle=e>=0?'#F5A83C':'#74D6EC';
+  ctx.fillRect(e>=0?bx+bw/2:bx+bw/2-mag,by,mag,10); ctx.fillStyle='#fff'; ctx.fillRect(bx+bw/2-1,by-3,2,16);
+  txt(`شدّة الاضطراب: ${an>=0?'+':''}${an.toFixed(1)} °م`,W/2,.96*H,{size:11,color:'#D2E6EB'});
+}
+
+/* ---------- هادلي ---------- */
+function drawHadley(e,ph){
+  const top=.12*H, ground=.78*H, X=lat=>W*(.5+lat/140);
+  const sg=ctx.createLinearGradient(0,0,0,ground); sg.addColorStop(0,'#143F5C'); sg.addColorStop(1,'#3F7E99'); ctx.fillStyle=sg; ctx.fillRect(0,0,W,ground);
+  const gg=ctx.createLinearGradient(0,0,W,0); gg.addColorStop(0,'#4C7A58'); gg.addColorStop(.2,'#B59B64'); gg.addColorStop(.37,'#C9AC6B'); gg.addColorStop(.5,'#2F8F7A'); gg.addColorStop(.63,'#C9AC6B'); gg.addColorStop(.8,'#B59B64'); gg.addColorStop(1,'#4C7A58');
+  ctx.fillStyle=gg; ctx.fillRect(0,ground,W,.07*H); ctx.fillStyle='#08283C'; ctx.fillRect(0,ground+.07*H,W,H);
+  ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1.4; ctx.beginPath();
+  for(let l=-70;l<=70;l+=5){ const y=.13*H+.07*H*Math.pow(Math.abs(l)/70,2), x=X(l); if(l===-70) ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.stroke();
+  txt('قمة الغلاف الجوي السفلي',.5*W,top-.012*H,{size:9.5,color:'rgba(233,244,245,.7)'});
+  [[-60,'60°ج'],[-30,'30°ج'],[0,'0°'],[30,'30°ش'],[60,'60°ش']].forEach(([l,s])=>txt(s,X(l),ground+.035*H,{size:9.5,color:'rgba(10,30,40,.9)',weight:700}));
+  const itcz=6-4*e, sink=30+3*e, amp=1+.35*e, sp=50*amp;
+  const ys=ground-.02*H, yt=.22*H;
+  airLoop(X(itcz),X(sink),ys,yt,26,sp,ph,['rgba(214,238,255,.95)','rgba(255,196,120,.98)','rgba(214,238,255,.95)','rgba(190,222,255,.95)']);
+  airLoop(X(itcz),X(-sink),ys,yt,34,sp,ph,['rgba(214,238,255,.95)','rgba(255,196,120,.98)','rgba(214,238,255,.95)','rgba(190,222,255,.95)']);
+  airLoop(X(60),X(30),ys,.4*H,12,32,ph,['rgba(190,210,225,.8)','rgba(190,210,225,.8)','rgba(190,210,225,.8)','rgba(190,210,225,.8)'],.55);
+  airLoop(X(-60),X(-30),ys,.4*H,12,32,ph,['rgba(190,210,225,.8)','rgba(190,210,225,.8)','rgba(190,210,225,.8)','rgba(190,210,225,.8)'],.55);
+  cloud(X(itcz),.27*H,.045*W*amp,.8); rain(X(itcz),.31*H,ys,.09*W,ph,12);
+  txt('هادلي',X(15),.5*H,{size:11,weight:800,color:'rgba(255,255,255,.9)'}); txt('هادلي',X(-15),.5*H,{size:11,weight:800,color:'rgba(255,255,255,.9)'});
+  txt('فيريل',X(45),.66*H,{size:10,weight:700,color:'rgba(233,244,245,.7)'}); txt('فيريل',X(-45),.66*H,{size:10,weight:700,color:'rgba(233,244,245,.7)'});
+  pill(`قوة دورة هادلي: ${Math.round(amp*100)}%`,.5*W,.045*H,{size:11});
+  txt('جنوب',.06*W,.045*H,{size:11,weight:700,color:'#E9F4F5'}); txt('شمال',.94*W,.045*H,{size:11,weight:700,color:'#E9F4F5'});
+  pill('نطاق التقارب المداري (أمطار)',X(itcz),.875*H,{size:10.5,border:'rgba(255,196,120,.9)'});
+  pill('هبوط الهواء ونطاق الصحارى',X(sink)+.02*W,.945*H,{size:10.5,border:'rgba(190,222,255,.8)'});
+}
+
+/* ---------- ثنائي القطب الهندي ---------- */
+function drawIOD(d,ph){
+  const cx=d>=0?.62-.30*d:.62-.22*d;
+  const cfg={T:x=>28+1.8*d*(1-2*x), therm:x=>.30+.12*d*Math.cos(Math.PI*x)};
+  const g=drawBasin(cfg); landEnds(g,'غرب الهندي (شرق أفريقيا)','شرقه (سومطرة)');
+  const ys=.352*H, X=cx*W;
+  cloud(X,.2*H,.055*W,.8); rain(X,.255*H,ys+.02*H,.1*W,ph,14);
+  sun(cx>.5?.2*W:.8*W,.08*H,.026*H);
+  const st=.35+.65*Math.abs(d);
+  for(let i=1;i<=5;i++){ const xl=X-i*.1*W, xr=X+i*.1*W;
+    if(xl>.1*W){ const a=clamp(st*(d<-.2?1:.45),.15,1); ctx.globalAlpha=a; arrow(xl-12,ys,xl+12,ys,'rgba(255,255,255,.95)',2.6,8); }
+    if(xr<.9*W){ const a=clamp(st*(d>.2?1:.45),.15,1); ctx.globalAlpha=a; arrow(xr+12,ys,xr-12,ys,'rgba(255,255,255,.95)',2.6,8); }
+    ctx.globalAlpha=1; }
+  const phase=d>.3?'الطور الموجب':d<-.3?'الطور السالب':'محايد';
+  pill(`مؤشر IOD: ${d>=0?'+':''}${(d*.9).toFixed(1)} °م  (${phase})`,.5*W,.045*H,{size:11,border:'rgba(255,255,255,.4)'});
+  if(d>.3) pill('أمطار أغزر في شرق أفريقيا',.2*W,.115*H,{border:'rgba(116,214,236,.9)'});
+  if(d<-.3) pill('جفاف في شرق أفريقيا',.2*W,.115*H,{border:'rgba(245,168,60,.9)'});
+}
+
+/* ---------- MJO ---------- */
+function drawMJO(tr,ph){
+  const cfg={y0:.58,T:x=>28.8,therm:x=>.18,skyTop:'#183F5A',skyBot:'#5B93AC'};
+  const g=drawBasin(cfg); const y0=g.y0;
+  ctx.fillStyle='#35604D';
+  [[.30,.40,.03],[.41,.47,.025],[.48,.54,.03]].forEach(([a,b,h])=>{ rr(a*W,y0-h*H,(b-a)*W,h*H+4,5); ctx.fill(); });
+  const xb=lerp(.08,.9,clamp(tr/70,0,1)), X=xb*W, ys=y0-.04*H;
+  [.12,.5,.88].forEach(f=>{ const sx=X+(f-.5)*.75*W; if(sx>.06*W&&sx<.94*W&&Math.abs(sx-X)>.22*W) sun(sx,.14*H,.024*H); });
+  cloud(X,.26*H,.075*W,.88); cloud(X+.08*W,.3*H,.05*W,.8,'200,214,226'); cloud(X-.07*W,.31*H,.045*W,.75,'200,214,226');
+  rain(X,.34*H,y0,.16*W,ph,22);
+  for(let i=-4;i<=4;i++){ const sx=X+i*.11*W; if(Math.abs(i)<1||sx<.08*W||sx>.92*W) continue;
+    ctx.globalAlpha=clamp(1-Math.abs(i)*.14,.3,1);
+    if(i<0) arrow(sx-11,ys,sx+11,ys,'rgba(255,214,120,.98)',2.6,8); else arrow(sx+11,ys,sx-11,ys,'rgba(255,255,255,.95)',2.6,8);
+    ctx.globalAlpha=1; }
+  arrow(X-.1*W,.5*H,X+.12*W,.5*H,'rgba(255,255,255,.9)',3,10); txt('اتجاه الحركة',X+.01*W,.46*H,{size:10.5,weight:700});
+  [['المحيط الهندي',.12],['القارة البحرية',.42],['غرب الهادئ',.7],['وسط الهادئ',.9]].forEach(([s,f])=>txt(s,f*W,.965*H,{size:10,color:'rgba(233,244,245,.85)'}));
+  pill(`اليوم ${Math.min(45,1+Math.floor(tr*.5))} من نحو 45`,.2*W,.045*H,{size:11});
+  if(tr>50){ const a=.6+.4*Math.sin(ph*4); ctx.save(); ctx.globalAlpha=a; arrow(.58*W,.5*H,.82*W,.5*H,'rgba(255,214,120,1)',4,12); ctx.restore(); pill('هبّة رياح غربية تُطلق موجة كلفن',.6*W,.57*H-.04*H,{border:'rgba(255,214,120,.9)',size:10.5}); }
+}
+
+/* ---------- التأثيرات ---------- */
+const REG=[['إندونيسيا وشمال أستراليا',-.9],['شرق أفريقيا (أمطار الخريف)',.8],['الهضبة الإثيوبية والسودان (الصيف)',-.6],['جنوب أفريقيا',-.7],['الهند (الرياح الموسمية)',-.5],['بيرو والإكوادور',.9],['جنوب الولايات المتحدة (الشتاء)',.6]];
+function drawImpacts(e){
+  ctx.fillStyle='#0C3248'; ctx.fillRect(0,0,W,H);
+  txt('ميل الأمطار مقارنةً بالمعتاد (اتجاه عام، وليس تنبؤاً)',W/2,.04*H,{size:11.5,weight:800,color:'#E9F4F5'});
+  const st=e>.15?'نينيو':e<-.15?'نينيا':'حياد'; pill(`الحالة: ${st}`,W/2,.1*H,{size:11.5,border:e>.15?'#F5A83C':e<-.15?'#74D6EC':'#B7D0D8'});
+  const top=.17*H, rh=(.78*H)/REG.length, cx=W/2, half=W*.36;
+  ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(cx,top-4); ctx.lineTo(cx,top+rh*REG.length); ctx.stroke();
+  REG.forEach(([nm,s],i)=>{
+    const y=top+i*rh+rh*.5, v=clamp(s*e,-1,1);
+    txt(nm,W/2,y-rh*.31,{size:10.5,weight:700,color:'#D9EAEE'});
+    const bw=Math.abs(v)*half, bh=rh*.3;
+    rr(cx-half,y+rh*.04,half*2,bh,4); ctx.fillStyle='rgba(255,255,255,.07)'; ctx.fill();
+    if(bw>0.5){ ctx.fillStyle=v>0?'#4BB4E6':'#F08A3C'; ctx.fillRect(v>0?cx:cx-bw,y+rh*.04,bw,bh); }
+  });
+  txt('أقل أمطاراً',.17*W,.965*H,{size:10.5,color:'#F08A3C',weight:700}); txt('أكثر أمطاراً',.83*W,.965*H,{size:10.5,color:'#4BB4E6',weight:700});
+}
+
+/* ---------- بطاقات العنوان والختام ---------- */
+function titleCard(a){
+  if(a<=0) return; ctx.save(); ctx.globalAlpha=a; ctx.fillStyle='rgba(6,32,48,.92)'; ctx.fillRect(0,0,W,H);
+  txt('محاكاة ظاهرة',W/2,.12*H,{size:14,color:'#A3C3CE',weight:600});
+  txt('النينيو والنينيا',W/2,.22*H,{size:30,weight:800,color:'#E9F4F5'});
+  txt('ودورة ووكر والدورات المرتبطة',W/2,.31*H,{size:15,weight:700,color:'#F5A83C'});
+  ctx.strokeStyle='rgba(255,255,255,.3)'; ctx.beginPath(); ctx.moveTo(W*.3,.38*H); ctx.lineTo(W*.7,.38*H); ctx.stroke();
+  txt('إعداد وتصميم',W/2,.45*H,{size:12,color:'#A3C3CE'});
+  txt('النذير إسحق',W/2,.53*H,{size:22,weight:800,color:'#fff'});
+  txt('Elnzer Eshak',W/2,.61*H,{size:15,weight:600,color:'#E9F4F5'});
+  txt('المدير التنفيذي، NOC Sudan',W/2,.68*H,{size:13,color:'#A3C3CE'});
+  ctx.restore();
+}
+function endCard(a){
+  if(a<=0) return; ctx.save(); ctx.globalAlpha=a*.92; ctx.fillStyle='rgba(6,32,48,.9)'; ctx.fillRect(0,0,W,H); ctx.globalAlpha=a;
+  txt('شكراً لمتابعتك',W/2,.3*H,{size:26,weight:800,color:'#E9F4F5'});
+  txt('إعداد وتصميم',W/2,.46*H,{size:12,color:'#A3C3CE'});
+  txt('النذير إسحق',W/2,.55*H,{size:21,weight:800,color:'#fff'});
+  txt('Elnzer Eshak',W/2,.63*H,{size:15,weight:600,color:'#E9F4F5'});
+  txt('المدير التنفيذي، NOC Sudan',W/2,.71*H,{size:13,color:'#A3C3CE'});
+  ctx.restore();
+}
+
+/* ---------- الحالة العامة والحلقة الرئيسية ---------- */
+let t=0, playing=false, speed=1, ph=0, started=false, lastNow=performance.now(), lastCap=-1;
+const el={scene:$('chipScene'),state:$('chipState'),stateBox:$('chipStateBox'),time:$('chipTime'),capT:$('capTitle'),capP:$('capText'),cap:$('cap'),
+  g1:$('g1'),g2:$('g2'),g3:$('g3'),g4:$('g4'),seek:$('seek'),play:$('playBtn'),start:$('startBtn')};
+const fmt=s=>{ s=Math.floor(s); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
+function capIndex(tt){ for(let i=0;i<CAPS.length;i++) if(tt<CAPS[i].t1) return i; return CAPS.length-1; }
+function stateOf(e){
+  const a=2.2*e, m=Math.abs(a);
+  if(m<.5) return ['محايدة',''];
+  const lvl=m<1?'ضعيف':m<1.5?'معتدل':m<2?'قوي':'قوي جداً';
+  return [(a>0?'نينيو ':'نينيا ')+lvl, a>0?'warm':'cold'];
+}
+function updateUI(e){
+  const ci=capIndex(t), cap=CAPS[ci], sc=SC[cap.si];
+  if(ci!==lastCap){ lastCap=ci; el.capT.textContent=cap.h; el.capP.textContent=cap.p; el.cap.classList.remove('fade'); void el.cap.offsetWidth; if(!reduce) el.cap.classList.add('fade');
+    el.scene.textContent=sc.name; document.querySelectorAll('#scenes button').forEach((b,i)=>b.setAttribute('aria-current',i===cap.si?'true':'false'));
+    const act=document.querySelector('#scenes button[aria-current=true]'); if(act&&act.scrollIntoView&&started) act.scrollIntoView({block:'nearest',inline:'center'}); }
+  const [s,cls]=stateOf(e); el.state.textContent=s; el.stateBox.className='chip '+cls;
+  el.time.textContent=fmt(t)+' / 30:00';
+  const N=v=>'\u200E'+v+'\u200E'; const a=2.2*e; el.g1.textContent=N((a>=0?'+':'−')+Math.abs(a).toFixed(1))+' °م'; el.g1.className='gv '+(a>.25?'warm':a<-.25?'cold':'');
+  const soi=-2*e; el.g2.textContent=N((soi>=0?'+':'−')+Math.abs(soi).toFixed(1)); el.g2.className='gv '+(soi<-.5?'warm':soi>.5?'cold':'');
+  el.g3.textContent=N(Math.round(100*(1-.6*e))+'%'); el.g3.className='gv '+(e>.25?'warm':e<-.25?'cold':'');
+  el.g4.textContent=N(Math.round(300*pacCfg(e).therm(1)))+' م';
+  if(document.activeElement!==el.seek) el.seek.value=Math.round(t);
+}
+function render(){
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  const e=curve(KE,t), d=curve(KD,t), ci=capIndex(t), cap=CAPS[ci], id=SC[cap.si].id, tags=cap.tags;
+  if(id==='bjerknes') drawLoop(e,t,ph);
+  else if(id==='hadley') drawHadley(e,ph);
+  else if(id==='iod') drawIOD(d,ph);
+  else if(id==='mjo') drawMJO(t-SC[cap.si].start,ph);
+  else if(id==='impacts') drawImpacts(e);
+  else if(id==='waves'){
+    const tr=t-SC[cap.si].start, bump=(x0,v,t0,amp,sign)=>xn=>{ const x=x0+v*(tr-t0); if(tr<t0||x<-.08||x>1.08) return 0; const env=Math.min(1,(tr-t0)/3); return sign*amp*env*Math.exp(-Math.pow((xn-x)/.07,2)); };
+    const k1=bump(.30,.04,22,.15,1), r1=bump(.75,-.0133,40,.11,-1), k2=bump(0,.04,96,.13,-1);
+    drawPacific(e,tags,ph,xn=>k1(xn)+r1(xn)+k2(xn));
+  } else drawPacific(e,tags,ph);
+  if(t<11) titleCard(t<8?1:1-(t-8)/3);
+  if(t>1745) endCard(clamp((t-1745)/8,0,1));
+  updateUI(e);
+}
+function frame(now){
+  const dt=Math.min(.1,(now-lastNow)/1000); lastNow=now;
+  if(playing){ t=Math.min(TOTAL,t+dt*speed); if(t>=TOTAL){ playing=false; el.play.textContent='تشغيل'; } }
+  if(!reduce) ph+=dt;
+  render(); requestAnimationFrame(frame);
+}
+function setPlaying(p){ playing=p; if(p&&t>=TOTAL) t=0; el.play.textContent=p?'إيقاف مؤقت':'تشغيل'; if(p){ started=true; el.start.hidden=true; } }
+function seek(v){ t=clamp(v,0,TOTAL); lastCap=-1; }
+
+/* ---------- الواجهة ---------- */
+const segs=$('segs'), scenes=$('scenes');
+SC.forEach((s,i)=>{
+  const it=document.createElement('i'); it.style.flex=String(s.end-s.start); it.style.background=s.color; segs.appendChild(it);
+  const b=document.createElement('button'); b.type='button'; b.textContent=s.name; b.addEventListener('click',()=>{ seek(s.start+.01); started=true; el.start.hidden=true; });
+  scenes.appendChild(b);
+});
+el.play.addEventListener('click',()=>setPlaying(!playing));
+el.start.addEventListener('click',()=>setPlaying(true));
+$('restartBtn').addEventListener('click',()=>{ seek(0); setPlaying(true); });
+$('speed').addEventListener('change',e=>{ speed=+e.target.value; });
+el.seek.addEventListener('input',e=>seek(+e.target.value));
+window.addEventListener('resize',resize);
+if(window.ResizeObserver) new ResizeObserver(resize).observe($('stage'));
+document.addEventListener('keydown',e=>{ if(e.code==='Space'&&e.target===document.body){ e.preventDefault(); setPlaying(!playing); } });
+resize(); requestAnimationFrame(frame);
+window.__sim={seek:v=>{seek(v);},play:p=>setPlaying(p),state:()=>({t,playing,total:acc})};
+})();
+</script>
+</body>
+</html>
